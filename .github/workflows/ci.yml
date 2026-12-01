@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CI/CD Pipeline
 
 on:
   push:
@@ -26,3 +26,29 @@ jobs:
 
       - name: Run tests with pytest
         run: pytest
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package application artifact
+        run: |
+          mkdir -p dist
+          cp app.py requirements.txt dist/
+          echo "Build commit: ${{ github.sha }}" > dist/VERSION.txt
+
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdp-demo-app
+          path: dist/
+
+      - name: Deploy application
+        run: |
+          echo "Deploying sdp-demo-app from commit ${{ github.sha }}..."
+          echo "Deployment succeeded!"
