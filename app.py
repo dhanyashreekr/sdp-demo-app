@@ -11,5 +11,9 @@ def home():
 def health():
     return {'status': 'ok'}
 
+@app.route('/about')
+def about():
+    return 'SDP Demo App - Feature Branch'
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)))
